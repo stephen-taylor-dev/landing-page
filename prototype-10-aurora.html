@@ -681,8 +681,8 @@
   }
 
   @keyframes scroll-dot {
-    0%, 100% { opacity: 1; top: 6px; }
-    50% { opacity: 0.3; top: 16px; }
+    0%, 100% { opacity: 1; transform: translateX(-50%) translateY(0); }
+    50% { opacity: 0.3; transform: translateX(-50%) translateY(10px); }
   }
 
   /* ═══ MARQUEE ═══ */
@@ -1518,10 +1518,19 @@ mobileMenu.querySelectorAll('a').forEach(link => {
 });
 
 // ═══ SCROLL PROGRESS ═══
+const scrollProgressEl = document.getElementById('scrollProgress');
+const navbarEl = document.getElementById('navbar');
+let ticking = false;
 window.addEventListener('scroll', () => {
-  const scrolled = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
-  document.getElementById('scrollProgress').style.height = scrolled + '%';
-  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 80);
+  if (!ticking) {
+    requestAnimationFrame(() => {
+      const scrolled = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+      scrollProgressEl.style.height = scrolled + '%';
+      navbarEl.classList.toggle('scrolled', window.scrollY > 80);
+      ticking = false;
+    });
+    ticking = true;
+  }
 });
 
 // ═══ PARTICLE CANVAS ═══
@@ -1558,22 +1567,27 @@ class Particle {
   }
 }
 
-for (let i = 0; i < 60; i++) particles.push(new Particle());
+for (let i = 0; i < 30; i++) particles.push(new Particle());
+
+const CONNECT_DIST = 120;
+const CONNECT_DIST_SQ = CONNECT_DIST * CONNECT_DIST;
 
 function animateParticles() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   particles.forEach(p => { p.update(); p.draw(); });
+  ctx.lineWidth = 0.5;
   for (let i = 0; i < particles.length; i++) {
     for (let j = i + 1; j < particles.length; j++) {
       const dx = particles[i].x - particles[j].x;
+      if (dx > CONNECT_DIST || dx < -CONNECT_DIST) continue;
       const dy = particles[i].y - particles[j].y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 120) {
+      if (dy > CONNECT_DIST || dy < -CONNECT_DIST) continue;
+      const distSq = dx * dx + dy * dy;
+      if (distSq < CONNECT_DIST_SQ) {
         ctx.beginPath();
         ctx.moveTo(particles[i].x, particles[i].y);
         ctx.lineTo(particles[j].x, particles[j].y);
-        ctx.strokeStyle = `rgba(0, 212, 255, ${0.06 * (1 - dist / 120)})`;
-        ctx.lineWidth = 0.5;
+        ctx.strokeStyle = `rgba(0, 212, 255, ${0.06 * (1 - Math.sqrt(distSq) / CONNECT_DIST)})`;
         ctx.stroke();
       }
     }
