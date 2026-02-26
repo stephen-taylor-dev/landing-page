@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taylorsmart.ai — Nexus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg-deep: #06060e;
+    --bg-card: #0d0d1a;
+    --bg-card-hover: #12122a;
+    --cyan: #00d4ff;
+    --cyan-glow: rgba(0, 212, 255, 0.15);
+    --blue: #0055ff;
+    --blue-bright: #3388ff;
+    --white: #f0f4ff;
+    --gray: #7a8ba8;
+    --border: rgba(0, 212, 255, 0.12);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg-deep);
+    color: var(--white);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* === CANVAS === */
+  #neural-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* === NAV === */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.5rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(20px);
+    background: rgba(6, 6, 14, 0.7);
+    border-bottom: 1px solid var(--border);
+    transition: all 0.4s ease;
+  }
+
+  nav.scrolled {
+    padding: 1rem 3rem;
+    background: rgba(6, 6, 14, 0.92);
+  }
+
+  .logo {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--cyan), var(--blue));
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-size: 1rem;
+    font-weight: 900;
+    color: var(--bg-deep);
+  }
+
+  .logo span { color: var(--cyan); }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+    align-items: center;
+  }
+
+  .nav-links a {
+    color: var(--gray);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: color 0.3s;
+    letter-spacing: 0.02em;
+  }
+
+  .nav-links a:hover { color: var(--cyan); }
+
+  .btn-nav {
+    background: linear-gradient(135deg, var(--cyan), var(--blue));
+    color: var(--bg-deep) !important;
+    padding: 0.65rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 700 !important;
+    font-size: 0.85rem !important;
+    transition: transform 0.3s, box-shadow 0.3s !important;
+  }
+
+  .btn-nav:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0, 212, 255, 0.3);
+  }
+
+  /* === HERO === */
+  .hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8rem 3rem 4rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--cyan-glow);
+    border: 1px solid var(--border);
+    padding: 0.5rem 1.2rem;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--cyan);
+    margin-bottom: 2rem;
+    width: fit-content;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero-badge .pulse {
+    width: 8px; height: 8px;
+    background: var(--cyan);
+    border-radius: 50%;
+    animation: pulse 2s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.5); }
+  }
+
+  .hero h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(3rem, 7vw, 6rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.8s 0.15s ease both;
+  }
+
+  .hero h1 .gradient-text {
+    background: linear-gradient(135deg, var(--cyan), var(--blue-bright), var(--cyan));
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 4s linear infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+  }
+
+  .hero p {
+    font-size: 1.25rem;
+    color: var(--gray);
+    max-width: 580px;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    animation: fadeUp 0.8s 0.45s ease both;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: linear-gradient(135deg, var(--cyan), var(--blue));
+    color: var(--bg-deep);
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(0, 212, 255, 0.35);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: transparent;
+    color: var(--white);
+    padding: 1rem 2rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--cyan);
+    background: var(--cyan-glow);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* === STATS BAR === */
+  .stats-bar {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 3rem 6rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .stat-item {
+    background: var(--bg-card);
+    padding: 2.5rem 2rem;
+    text-align: center;
+    transition: background 0.3s;
+  }
+
+  .stat-item:hover { background: var(--bg-card-hover); }
+
+  .stat-number {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2.8rem;
+    font-weight: 800;
+    color: var(--cyan);
+    letter-spacing: -0.02em;
+  }
+
+  .stat-label {
+    font-size: 0.85rem;
+    color: var(--gray);
+    margin-top: 0.3rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* === SECTIONS === */
+  section {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 6rem 3rem;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .section-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--cyan);
+    margin-bottom: 1rem;
+  }
+
+  .section-header h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+
+  .section-header p {
+    color: var(--gray);
+    max-width: 550px;
+    margin: 0 auto;
+    font-size: 1.05rem;
+  }
+
+  /* === SERVICES GRID === */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .service-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .service-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .service-card:hover {
+    border-color: rgba(0, 212, 255, 0.3);
+    transform: translateY(-5px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .service-card:hover::before { opacity: 1; }
+
+  .service-icon {
+    width: 56px; height: 56px;
+    background: var(--cyan-glow);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .service-card h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+    letter-spacing: -0.01em;
+  }
+
+  .service-card p {
+    color: var(--gray);
+    font-size: 0.92rem;
+    line-height: 1.65;
+  }
+
+  .service-card .learn-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 1.2rem;
+    color: var(--cyan);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: gap 0.3s;
+  }
+
+  .service-card:hover .learn-more { gap: 0.8rem; }
+
+  /* === WHY US === */
+  .why-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .why-visual {
+    position: relative;
+    height: 500px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+  }
+
+  .why-visual .orbit-ring {
+    position: absolute;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    animation: rotate 20s linear infinite;
+  }
+
+  .why-visual .orbit-ring:nth-child(1) { width: 200px; height: 200px; }
+  .why-visual .orbit-ring:nth-child(2) { width: 320px; height: 320px; animation-duration: 30s; animation-direction: reverse; }
+  .why-visual .orbit-ring:nth-child(3) { width: 440px; height: 440px; animation-duration: 40s; }
+
+  .orbit-ring .dot {
+    position: absolute;
+    width: 10px; height: 10px;
+    background: var(--cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 20px var(--cyan);
+  }
+
+  .orbit-ring:nth-child(1) .dot { top: -5px; left: 50%; }
+  .orbit-ring:nth-child(2) .dot { bottom: -5px; right: 20%; }
+  .orbit-ring:nth-child(3) .dot { top: 30%; left: -5px; }
+
+  .why-visual .center-icon {
+    font-size: 3rem;
+    z-index: 2;
+    filter: drop-shadow(0 0 30px rgba(0, 212, 255, 0.5));
+  }
+
+  @keyframes rotate { to { transform: rotate(360deg); } }
+
+  .why-content h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2.8rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.2rem;
+  }
+
+  .why-content > p {
+    color: var(--gray);
+    font-size: 1.05rem;
+    margin-bottom: 2.5rem;
+    line-height: 1.7;
+  }
+
+  .why-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    list-style: none;
+  }
+
+  .why-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.2rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: all 0.3s;
+  }
+
+  .why-list li:hover {
+    border-color: rgba(0, 212, 255, 0.25);
+    background: var(--bg-card-hover);
+  }
+
+  .why-list .check {
+    width: 28px; height: 28px;
+    min-width: 28px;
+    background: var(--cyan-glow);
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    color: var(--cyan);
+    font-size: 0.8rem;
+    margin-top: 2px;
+  }
+
+  .why-list h4 {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    margin-bottom: 0.2rem;
+    font-size: 1rem;
+  }
+
+  .why-list p {
+    color: var(--gray);
+    font-size: 0.85rem;
+  }
+
+  /* === CTA === */
+  .cta-section {
+    text-align: center;
+    padding: 6rem 3rem;
+  }
+
+  .cta-box {
+    background: linear-gradient(135deg, rgba(0, 212, 255, 0.08), rgba(0, 85, 255, 0.08));
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 5rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-box::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle at 30% 40%, rgba(0, 212, 255, 0.05) 0%, transparent 50%);
+    animation: drift 10s ease-in-out infinite alternate;
+  }
+
+  @keyframes drift {
+    to { transform: translate(10%, 10%); }
+  }
+
+  .cta-box h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    margin-bottom: 1rem;
+    position: relative;
+    letter-spacing: -0.02em;
+  }
+
+  .cta-box p {
+    color: var(--gray);
+    font-size: 1.1rem;
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+
+  .cta-box .btn-primary { position: relative; }
+
+  /* === FOOTER === */
+  footer {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 3rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  footer p {
+    color: var(--gray);
+    font-size: 0.85rem;
+  }
+
+  footer .footer-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  footer .footer-links a {
+    color: var(--gray);
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: color 0.3s;
+  }
+
+  footer .footer-links a:hover { color: var(--cyan); }
+
+  /* === REVEAL === */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 1024px) {
+    .services-grid { grid-template-columns: repeat(2, 1fr); }
+    .why-section { grid-template-columns: 1fr; }
+    .why-visual { height: 350px; }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { padding: 7rem 1.5rem 3rem; }
+    .hero-actions { flex-direction: column; }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); margin: 0 1.5rem; }
+    section { padding: 4rem 1.5rem; }
+    .services-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 1.5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="neural-canvas"></canvas>
+
+<nav id="navbar">
+  <div class="logo">
+    <div class="logo-icon">TS</div>
+    Taylorsmart<span>.ai</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#why">Why Us</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#contact" class="btn-nav">Get Started</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge">
+    <div class="pulse"></div>
+    Serving Sugarcreek, OH &amp; Surrounding Areas
+  </div>
+  <h1>
+    Smart Technology.<br>
+    <span class="gradient-text">Smarter Business.</span>
+  </h1>
+  <p>
+    From full-stack apps and AI integrations to network infrastructure and tech workshops — Taylorsmart.ai delivers the intelligent solutions your business needs to thrive.
+  </p>
+  <div class="hero-actions">
+    <a href="#contact" class="btn-primary">Start Your Project &rarr;</a>
+    <a href="#services" class="btn-secondary">Explore Services</a>
+  </div>
+</section>
+
+<div class="stats-bar reveal">
+  <div class="stat-item">
+    <div class="stat-number" data-target="100">0+</div>
+    <div class="stat-label">Projects Delivered</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number">24/7</div>
+    <div class="stat-label">Support Available</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number">6+</div>
+    <div class="stat-label">Service Categories</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number">100%</div>
+    <div class="stat-label">Client Satisfaction</div>
+  </div>
+</div>
+
+<section id="services">
+  <div class="section-header reveal">
+    <div class="section-tag">What We Build</div>
+    <h2>Technology Solutions That<br>Drive Real Results</h2>
+    <p>We handle everything from code to cables — empowering Sugarcreek businesses with the tools to compete and grow.</p>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-icon">&#9000;</div>
+      <h3>Full-Stack Web Apps</h3>
+      <p>Custom web applications engineered for performance, scalability, and seamless user experience tailored to your business.</p>
+      <a href="#contact" class="learn-more">Learn more &rarr;</a>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">&#128241;</div>
+      <h3>Mobile Applications</h3>
+      <p>Native and cross-platform mobile apps that put your business in your customers' pockets — polished, fast, and reliable.</p>
+      <a href="#contact" class="learn-more">Learn more &rarr;</a>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">&#129302;</div>
+      <h3>AI Integrations</h3>
+      <p>Harness the power of artificial intelligence. We integrate smart AI solutions that automate, predict, and transform operations.</p>
+      <a href="#contact" class="learn-more">Learn more &rarr;</a>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">&#128225;</div>
+      <h3>Network &amp; WiFi Systems</h3>
+      <p>Enterprise-grade networking solutions. From WiFi installation to complete infrastructure — fast, secure, and dependable.</p>
+      <a href="#contact" class="learn-more">Learn more &rarr;</a>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">&#128736;</div>
+      <h3>IT Solutions &amp; Support</h3>
+      <p>Comprehensive IT consulting, troubleshooting, and managed services to keep your tech stack running at peak performance.</p>
+      <a href="#contact" class="learn-more">Learn more &rarr;</a>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">&#127891;</div>
+      <h3>AI Workshops</h3>
+      <p>Hands-on educational workshops that teach your team how to leverage AI effectively — practical skills, real results.</p>
+      <a href="#contact" class="learn-more">Learn more &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="why-section">
+    <div class="why-visual reveal">
+      <div class="orbit-ring"><div class="dot"></div></div>
+      <div class="orbit-ring"><div class="dot"></div></div>
+      <div class="orbit-ring"><div class="dot"></div></div>
+      <div class="center-icon">&#9883;</div>
+    </div>
+    <div class="why-content reveal">
+      <h2>Why Taylorsmart.ai?</h2>
+      <p>We're not just another tech company. We're your neighbors in Sugarcreek — committed to elevating local businesses with world-class technology.</p>
+      <ul class="why-list">
+        <li>
+          <div class="check">&#10003;</div>
+          <div>
+            <h4>Local Expertise, Global Standards</h4>
+            <p>Based in Sugarcreek, we combine community roots with cutting-edge capabilities.</p>
+          </div>
+        </li>
+        <li>
+          <div class="check">&#10003;</div>
+          <div>
+            <h4>End-to-End Solutions</h4>
+            <p>From strategy and design to deployment and training — we handle it all.</p>
+          </div>
+        </li>
+        <li>
+          <div class="check">&#10003;</div>
+          <div>
+            <h4>AI-Forward Thinking</h4>
+            <p>We don't just use AI — we teach you to wield it, giving your business a lasting edge.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="cta-section">
+  <div class="cta-box reveal">
+    <h2>Ready to Build Something<br><span class="gradient-text">Extraordinary?</span></h2>
+    <p>Let's turn your vision into powerful technology. Get in touch today.</p>
+    <a href="mailto:hello@taylorsmart.ai" class="btn-primary">Contact Us &rarr;</a>
+  </div>
+</section>
+
+<footer>
+  <p>&copy; 2026 Taylor Smart LLC &middot; Sugarcreek, OH &middot; <a href="https://taylorsmart.ai" style="color: var(--cyan); text-decoration:none;">taylorsmart.ai</a></p>
+  <ul class="footer-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#why">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</footer>
+
+<script>
+// Neural network canvas
+const canvas = document.getElementById('neural-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let mouse = { x: null, y: null };
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+document.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+
+class Particle {
+  constructor() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.vx = (Math.random() - 0.5) * 0.5;
+    this.vy = (Math.random() - 0.5) * 0.5;
+    this.radius = Math.random() * 2 + 0.5;
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+    if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0, 212, 255, 0.6)';
+    ctx.fill();
+  }
+}
+
+for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 150) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(0, 212, 255, ${0.15 * (1 - dist / 150)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+    if (mouse.x) {
+      const dx = particles[i].x - mouse.x;
+      const dy = particles[i].y - mouse.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 200) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(mouse.x, mouse.y);
+        ctx.strokeStyle = `rgba(0, 212, 255, ${0.2 * (1 - dist / 200)})`;
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(animate);
+}
+animate();
+
+// Nav scroll
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// Reveal on scroll
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), i * 100);
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

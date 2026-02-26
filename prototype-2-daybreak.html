@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taylorsmart.ai — Daybreak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Libre+Franklin:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --cream: #faf7f2;
+    --warm-white: #f5efe6;
+    --amber: #c78520;
+    --amber-light: #e9a830;
+    --amber-glow: rgba(199, 133, 32, 0.1);
+    --ink: #1a1712;
+    --ink-soft: #3d3830;
+    --stone: #8a8078;
+    --border: rgba(26, 23, 18, 0.08);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Libre Franklin', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* grain */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* === NAV === */
+  nav {
+    padding: 2rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.6rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .logo em {
+    color: var(--amber);
+    font-style: normal;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+    align-items: center;
+  }
+
+  .nav-links a {
+    color: var(--stone);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--amber); }
+
+  .nav-links .btn-nav {
+    color: var(--cream);
+    background: var(--ink);
+    padding: 0.7rem 1.6rem;
+    border-radius: 100px;
+    text-transform: none;
+    font-weight: 600;
+    letter-spacing: 0;
+    transition: all 0.3s;
+  }
+
+  .nav-links .btn-nav:hover {
+    background: var(--amber);
+    color: white;
+  }
+
+  /* === HERO === */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    min-height: 85vh;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-content {
+    padding: 6rem 4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .hero-tag {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--amber);
+    font-weight: 600;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .hero-tag::before {
+    content: '';
+    width: 40px; height: 1px;
+    background: var(--amber);
+  }
+
+  .hero h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 2rem;
+  }
+
+  .hero h1 em {
+    color: var(--amber);
+    font-style: italic;
+  }
+
+  .hero p {
+    color: var(--stone);
+    font-size: 1.15rem;
+    max-width: 500px;
+    line-height: 1.8;
+    margin-bottom: 3rem;
+    font-weight: 300;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    background: var(--ink);
+    color: var(--cream);
+    padding: 1.1rem 2.2rem;
+    border-radius: 100px;
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: 'Libre Franklin', sans-serif;
+    transition: all 0.3s;
+    border: none;
+    cursor: pointer;
+  }
+
+  .btn-primary:hover {
+    background: var(--amber);
+    color: white;
+    transform: translateY(-2px);
+  }
+
+  .btn-text {
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 2px;
+    transition: all 0.3s;
+  }
+
+  .btn-text:hover {
+    color: var(--amber);
+    border-color: var(--amber);
+  }
+
+  .hero-visual {
+    background: var(--warm-white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-visual .abstract-shape {
+    width: 70%;
+    aspect-ratio: 1;
+    position: relative;
+  }
+
+  .abstract-shape .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(199, 133, 32, 0.2);
+    animation: float-ring 8s ease-in-out infinite;
+  }
+
+  .abstract-shape .ring:nth-child(1) {
+    width: 100%; height: 100%;
+    top: 0; left: 0;
+  }
+
+  .abstract-shape .ring:nth-child(2) {
+    width: 75%; height: 75%;
+    top: 12.5%; left: 12.5%;
+    animation-delay: -2s;
+    border-color: rgba(199, 133, 32, 0.3);
+  }
+
+  .abstract-shape .ring:nth-child(3) {
+    width: 50%; height: 50%;
+    top: 25%; left: 25%;
+    animation-delay: -4s;
+    border-color: rgba(199, 133, 32, 0.4);
+  }
+
+  .abstract-shape .center-dot {
+    position: absolute;
+    width: 16px; height: 16px;
+    background: var(--amber);
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 40px rgba(199, 133, 32, 0.4);
+  }
+
+  @keyframes float-ring {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.03) rotate(5deg); }
+  }
+
+  /* === EDITORIAL DIVIDER === */
+  .editorial-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .editorial-strip .strip-item {
+    padding: 3rem 2.5rem;
+    border-right: 1px solid var(--border);
+    text-align: center;
+    transition: background 0.4s;
+  }
+
+  .editorial-strip .strip-item:last-child { border-right: none; }
+  .editorial-strip .strip-item:hover { background: var(--warm-white); }
+
+  .strip-item .number {
+    font-family: 'Instrument Serif', serif;
+    font-size: 2.8rem;
+    color: var(--amber);
+    margin-bottom: 0.3rem;
+  }
+
+  .strip-item .label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--stone);
+    font-weight: 500;
+  }
+
+  /* === SERVICES === */
+  .services-section {
+    padding: 7rem 4rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .services-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    margin-bottom: 5rem;
+    align-items: end;
+  }
+
+  .services-header h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(2.5rem, 4.5vw, 4rem);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .services-header p {
+    color: var(--stone);
+    font-size: 1.05rem;
+    line-height: 1.8;
+    font-weight: 300;
+    max-width: 440px;
+    justify-self: end;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border: 1px solid var(--border);
+  }
+
+  .service-card {
+    padding: 3rem 2.5rem;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    transition: all 0.4s;
+    position: relative;
+  }
+
+  .service-card:nth-child(3n) { border-right: none; }
+  .service-card:nth-child(n+4) { border-bottom: none; }
+
+  .service-card:hover {
+    background: var(--warm-white);
+  }
+
+  .service-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 2px;
+    background: var(--amber);
+    transition: width 0.5s ease;
+  }
+
+  .service-card:hover::after { width: 100%; }
+
+  .service-number {
+    font-family: 'Instrument Serif', serif;
+    font-size: 3rem;
+    color: rgba(26, 23, 18, 0.06);
+    margin-bottom: 1rem;
+    line-height: 1;
+  }
+
+  .service-card h3 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    margin-bottom: 1rem;
+    letter-spacing: -0.01em;
+  }
+
+  .service-card p {
+    color: var(--stone);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .service-arrow {
+    display: inline-block;
+    margin-top: 1.5rem;
+    color: var(--amber);
+    font-size: 1.3rem;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all 0.4s;
+  }
+
+  .service-card:hover .service-arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* === PHILOSOPHY === */
+  .philosophy {
+    padding: 7rem 4rem;
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 6rem;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .philosophy-content .tag {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--amber);
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .philosophy-content .tag::before {
+    content: '';
+    width: 40px; height: 1px;
+    background: var(--amber);
+  }
+
+  .philosophy-content h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+  }
+
+  .philosophy-content > p {
+    color: var(--stone);
+    font-size: 1.05rem;
+    line-height: 1.8;
+    margin-bottom: 2rem;
+    font-weight: 300;
+  }
+
+  .philosophy-quote {
+    background: var(--warm-white);
+    padding: 3rem;
+    border-left: 3px solid var(--amber);
+    position: relative;
+  }
+
+  .philosophy-quote blockquote {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.6rem;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  .philosophy-points {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .philosophy-points li {
+    display: flex;
+    gap: 1.2rem;
+    align-items: flex-start;
+    padding: 1.5rem;
+    background: var(--warm-white);
+    border-radius: 2px;
+    transition: transform 0.3s;
+  }
+
+  .philosophy-points li:hover {
+    transform: translateX(8px);
+  }
+
+  .philosophy-points .point-num {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.5rem;
+    color: var(--amber);
+    line-height: 1;
+    min-width: 30px;
+  }
+
+  .philosophy-points h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+
+  .philosophy-points p {
+    font-size: 0.88rem;
+    color: var(--stone);
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  /* === CTA === */
+  .cta {
+    background: var(--ink);
+    padding: 7rem 4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta::before {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    border: 1px solid rgba(199, 133, 32, 0.1);
+  }
+
+  .cta .tag {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--amber);
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    display: block;
+  }
+
+  .cta h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 400;
+    color: var(--cream);
+    margin-bottom: 1.5rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .cta h2 em {
+    color: var(--amber-light);
+    font-style: italic;
+  }
+
+  .cta p {
+    color: var(--stone);
+    font-size: 1.1rem;
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+  }
+
+  .btn-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    background: var(--amber);
+    color: white;
+    padding: 1.1rem 2.5rem;
+    border-radius: 100px;
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: all 0.3s;
+  }
+
+  .btn-cta:hover {
+    background: var(--amber-light);
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(199, 133, 32, 0.3);
+  }
+
+  /* === FOOTER === */
+  footer {
+    padding: 3rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border);
+  }
+
+  footer p {
+    font-size: 0.85rem;
+    color: var(--stone);
+    font-weight: 300;
+  }
+
+  footer a {
+    color: var(--amber);
+    text-decoration: none;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .footer-links a {
+    color: var(--stone);
+    text-decoration: none;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 500;
+    transition: color 0.3s;
+  }
+
+  .footer-links a:hover { color: var(--amber); }
+
+  /* === REVEAL === */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 1024px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-visual { min-height: 40vh; }
+    .services-header { grid-template-columns: 1fr; gap: 1.5rem; }
+    .services-grid { grid-template-columns: repeat(2, 1fr); }
+    .service-card:nth-child(3n) { border-right: 1px solid var(--border); }
+    .service-card:nth-child(2n) { border-right: none; }
+    .service-card { border-bottom: 1px solid var(--border) !important; }
+    .philosophy { grid-template-columns: 1fr; gap: 3rem; }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 1.5rem 2rem; }
+    .nav-links { display: none; }
+    .hero-content { padding: 4rem 2rem; }
+    .editorial-strip { grid-template-columns: repeat(2, 1fr); }
+    .editorial-strip .strip-item { border-bottom: 1px solid var(--border); }
+    .services-section { padding: 4rem 2rem; }
+    .services-grid { grid-template-columns: 1fr; }
+    .service-card { border-right: none !important; }
+    .philosophy { padding: 4rem 2rem; }
+    .cta { padding: 4rem 2rem; }
+    footer { flex-direction: column; gap: 1.5rem; padding: 2rem; }
+    .hero-actions { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Taylorsmart<em>.ai</em></div>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#philosophy">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#contact" class="btn-nav">Schedule a Call</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-tag">Sugarcreek, Ohio</div>
+    <h1>Technology that <em>illuminates</em> your business</h1>
+    <p>Taylorsmart.ai partners with local businesses to build exceptional digital experiences, integrate intelligent AI systems, and establish robust technology infrastructure.</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary">Begin Your Journey &rarr;</a>
+      <a href="#services" class="btn-text">View Our Services</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="abstract-shape">
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="center-dot"></div>
+    </div>
+  </div>
+</section>
+
+<div class="editorial-strip">
+  <div class="strip-item reveal">
+    <div class="number">6</div>
+    <div class="label">Service Disciplines</div>
+  </div>
+  <div class="strip-item reveal">
+    <div class="number">24/7</div>
+    <div class="label">Available Support</div>
+  </div>
+  <div class="strip-item reveal">
+    <div class="number">AI</div>
+    <div class="label">Forward Thinking</div>
+  </div>
+  <div class="strip-item reveal">
+    <div class="number">Local</div>
+    <div class="label">Sugarcreek Based</div>
+  </div>
+</div>
+
+<section class="services-section" id="services">
+  <div class="services-header reveal">
+    <h2>A full spectrum of technology services</h2>
+    <p>Every business has unique needs. We bring together deep technical expertise across multiple disciplines to deliver exactly what yours requires.</p>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-number">01</div>
+      <h3>Web Applications</h3>
+      <p>Full-stack web applications that scale with your ambitions — crafted with precision from database to interface.</p>
+      <span class="service-arrow">&rarr;</span>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-number">02</div>
+      <h3>Mobile Development</h3>
+      <p>Native and cross-platform mobile apps that feel natural, perform beautifully, and connect you to customers.</p>
+      <span class="service-arrow">&rarr;</span>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-number">03</div>
+      <h3>AI Integration</h3>
+      <p>Intelligent automation and AI systems tailored to your workflows — making the complex feel effortless.</p>
+      <span class="service-arrow">&rarr;</span>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-number">04</div>
+      <h3>Network Infrastructure</h3>
+      <p>Enterprise WiFi, network design, and connectivity solutions that form the backbone of modern operations.</p>
+      <span class="service-arrow">&rarr;</span>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-number">05</div>
+      <h3>IT Consulting</h3>
+      <p>Strategic technology guidance and hands-on support — from troubleshooting to complete IT management.</p>
+      <span class="service-arrow">&rarr;</span>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-number">06</div>
+      <h3>AI Workshops</h3>
+      <p>Practical, hands-on training that empowers your team to harness AI confidently and effectively.</p>
+      <span class="service-arrow">&rarr;</span>
+    </div>
+  </div>
+</section>
+
+<section class="philosophy" id="philosophy">
+  <div class="philosophy-content reveal">
+    <div class="tag">Our Approach</div>
+    <h2>We believe technology should enlighten, not overwhelm</h2>
+    <p>Too many businesses are held back by complexity. We cut through the noise — delivering solutions that are powerful yet clear, advanced yet approachable.</p>
+    <div class="philosophy-quote">
+      <blockquote>"The best technology disappears into the work — making everything faster, smarter, and more human."</blockquote>
+    </div>
+  </div>
+  <div class="philosophy-points reveal">
+    <li>
+      <span class="point-num">1</span>
+      <div>
+        <h4>Listen First, Build Second</h4>
+        <p>We invest deeply in understanding your business before writing a single line of code.</p>
+      </div>
+    </li>
+    <li>
+      <span class="point-num">2</span>
+      <div>
+        <h4>Local Roots, Limitless Reach</h4>
+        <p>Based right here in Sugarcreek, we bring global-level expertise to our community.</p>
+      </div>
+    </li>
+    <li>
+      <span class="point-num">3</span>
+      <div>
+        <h4>Teach, Don't Just Deliver</h4>
+        <p>We empower your team through education — our AI workshops create lasting competence, not dependency.</p>
+      </div>
+    </li>
+    <li>
+      <span class="point-num">4</span>
+      <div>
+        <h4>Built for Tomorrow</h4>
+        <p>Every solution we create is designed to scale, adapt, and evolve alongside your business.</p>
+      </div>
+    </li>
+  </div>
+</section>
+
+<section class="cta" id="contact">
+  <span class="tag">Get Started</span>
+  <h2>Let's bring your<br>vision to <em>life</em></h2>
+  <p>Book a free consultation and discover what smart technology can do for your business.</p>
+  <a href="mailto:hello@taylorsmart.ai" class="btn-cta">Schedule a Conversation &rarr;</a>
+</section>
+
+<footer>
+  <p>&copy; 2026 Taylor Smart LLC &middot; Sugarcreek, OH &middot; <a href="https://taylorsmart.ai">taylorsmart.ai</a></p>
+  <ul class="footer-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#philosophy">Philosophy</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</footer>
+
+<script>
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), i * 80);
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.08 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
